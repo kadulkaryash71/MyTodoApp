@@ -1,6 +1,7 @@
 package com.learn.mytodoapp.data.repository
 
-//import androidx.room.withTransaction
+import androidx.room3.immediateTransaction
+import androidx.room3.useWriterConnection
 import com.learn.mytodoapp.data.mapper.toEntity
 import com.learn.mytodoapp.data.mapper.toDomain
 import com.learn.mytodoapp.data.local.ToDoDatabase
@@ -19,13 +20,15 @@ class ToDoRepositoryImpl(
     override fun observeLists(): Flow<List<ToDoList>> =
         dao.observeListsWithItems().map { rows -> rows.map { it.toDomain() } }
 
-    override fun observeList(listId: UUID): Flow<List<ToDoList>> =
-        dao.observeListWithItems(listId.toString()).map { it?.toDomain() }
+    override suspend fun observeList(listId: UUID): Flow<ToDoList> =
+        dao.observeListWithItems(listId.toString()).map { it?.toDomain() as ToDoList }
 
     override suspend fun saveList(list: ToDoList) {
-        database.withTransaction {
-            dao.upsertList(list.toEntity())
-            dao.upsertItems(list.items.map { it.toEntity() })
+        database.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                dao.upsertList(list.toEntity())
+                dao.upsertItems(list.items.map { it.toEntity() })
+            }
         }
     }
 

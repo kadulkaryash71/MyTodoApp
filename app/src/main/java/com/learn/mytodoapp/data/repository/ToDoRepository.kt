@@ -9,7 +9,7 @@ interface ToDoRepository {
 
     fun observeLists(): Flow<List<ToDoList>>
 
-    fun observeList(listId: UUID): Flow<ToDoList?>
+    suspend fun observeList(listId: UUID): Flow<ToDoList?>
 
     suspend fun saveList(list: ToDoList)
 
