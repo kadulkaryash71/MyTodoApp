@@ -49,7 +49,7 @@ class ToDoListDetailViewModel(
 
     fun toggleDone(itemId: UUID) {
         updateItem(itemId) { item ->
-            if (item.isDone) item.markUndone() else item markDone()
+            if (item.isDone) item.markUndone() else item.markDone()
         }
     }
 
@@ -60,7 +60,7 @@ class ToDoListDetailViewModel(
 
     fun deleteItem(itemId: UUID) {
         viewModelScope.launch {
-            repository.saveItem(itemId)
+            repository.deleteItem(itemId)
         }
     }
 
